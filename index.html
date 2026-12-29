@@ -56,27 +56,11 @@
   var TARGET = 'https://qbbzry-ip-112-96-208-219-free.tunnelmole.net/login';
   var go = document.getElementById('go');
   var status = document.getElementById('statusText');
-  var errorBox = document.getElementById('error');
   go.href = TARGET;
-  function showError(msg) {
-    errorBox.style.display = 'block';
-    errorBox.textContent = msg;
-    status.textContent = '入口暂时不可用';
-  }
-  // 先探活，避免把用户送到已失效的地址；2 秒内未响应则仍允许手动重试。
-  var ctrl = new AbortController();
-  var timer = setTimeout(function () { ctrl.abort(); }, 4000);
-  fetch(TARGET.replace(/\/login$/, '/healthz'), { signal: ctrl.signal, cache: 'no-store' })
-    .then(function (r) {
-      clearTimeout(timer);
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      status.textContent = '演示入口正常，正在登录…';
-      setTimeout(function () { location.replace(TARGET); }, 450);
-    })
-    .catch(function (e) {
-      clearTimeout(timer);
-      showError('当前演示入口暂时没有响应（' + (e && e.name === 'AbortError' ? '超时' : (e.message || '网络错误')) + '）。请稍后刷新重试；如果持续打不开，请联系演示人获取最新入口。');
-    });
+  // 不在本页做跨域探活（Tunnelmole 不返回 CORS 头，探活会被浏览器拦截）；
+  // 直接跳转；如果入口暂时不可用，用户可后退刷新，或打开飞书文档。
+  status.textContent = '入口已就绪，正在跳转…';
+  setTimeout(function () { location.replace(TARGET); }, 350);
 })();
 </script>
 </body>

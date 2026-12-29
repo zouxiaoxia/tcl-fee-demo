@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>客户费用全链路闭环管理 · 在线演示入口</title>
+<style>
+  :root{--ink:#10233d;--muted:#6b7c93;--navy:#0b1c33;--blue:#1f5ed6;--tcl:#d71920;}
+  *{box-sizing:border-box;}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+    background:radial-gradient(900px 500px at 80% -10%,rgba(65,145,255,.28),transparent 62%),linear-gradient(135deg,#08182f,#0d2748 60%,#153b66);
+    color:#fff;font-family:"Microsoft YaHei","PingFang SC","Segoe UI",Arial,sans-serif;}
+  .card{width:min(560px,100%);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);
+    border-radius:20px;padding:32px 30px;box-shadow:0 24px 60px rgba(0,0,0,.28);}
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:22px;}
+  .mark{width:42px;height:42px;border-radius:10px;background:var(--tcl);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;}
+  .brand b{display:block;font-size:14px;line-height:1.4;}
+  .brand small{display:block;color:#a9c8ea;font-size:11px;letter-spacing:.4px;}
+  h1{font-size:26px;line-height:1.35;margin:0 0 8px;font-weight:800;letter-spacing:-.4px;}
+  p{margin:0 0 12px;color:#c9dcf4;font-size:13px;line-height:1.75;}
+  .status{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:#dbe9fb;background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:6px 12px;margin:6px 0 18px;}
+  .dot{width:7px;height:7px;border-radius:50%;background:#ffc45a;animation:blink 1.2s infinite;}
+  @keyframes blink{50%{opacity:.35;}}
+  .go{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;border-radius:12px;
+    background:linear-gradient(135deg,#2f6bff,#1f5ed6);color:#fff;font-weight:700;font-size:14px;text-decoration:none;
+    box-shadow:0 10px 24px rgba(31,94,214,.35);}
+  .go:hover{filter:brightness(1.08);}
+  .note{margin-top:16px;padding-top:14px;border-top:1px dashed rgba(255,255,255,.16);font-size:11px;color:#a9c8ea;line-height:1.8;}
+  .note b{color:#fff;}
+  .error{display:none;margin-top:12px;padding:10px 12px;border-radius:10px;background:rgba(215,25,32,.18);border:1px solid rgba(255,107,112,.35);
+    color:#ffd9db;font-size:12px;line-height:1.6;}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="brand">
+    <span class="mark">TCL</span>
+    <span><b>客户费用全链路闭环管理</b><small>AI 应用大赛第三季 · 赛道三 · 在线演示</small></span>
+  </div>
+  <h1>正在进入在线演示工作台…</h1>
+  <p>入口会自动跳转到当前可用的登录页。演示环境为脱敏数据，账号登录后体验七段主链、问题卡与 12 月 AI 月报。</p>
+  <div class="status"><span class="dot"></span><span id="statusText">正在确认演示入口…</span></div>
+  <a class="go" id="go" href="#">如果未自动跳转，点这里进入 →</a>
+  <div class="error" id="error"></div>
+  <div class="note">
+    <b>演示账号：</b><code>demo</code> / <code>TCLdemo@2026</code><br>
+    <b>说明：</b>这是临时在线演示环境，依赖演示机在线；正式生产需部署到内网 / 稳定服务器。<br>
+    <b>如果入口暂时打不开：</b>请稍后重试，或直接查看飞书文档中的 12 月 AI 月报与演示说明。
+  </div>
+</main>
+<script>
+(function () {
+  // 由 online/sync-github-redirect.js 自动更新：指向当前可用的 Tunnelmole 登录地址。
+  var TARGET = 'https://qbbzry-ip-112-96-208-219-free.tunnelmole.net/login';
+  var go = document.getElementById('go');
+  var status = document.getElementById('statusText');
+  var errorBox = document.getElementById('error');
+  go.href = TARGET;
+  function showError(msg) {
+    errorBox.style.display = 'block';
+    errorBox.textContent = msg;
+    status.textContent = '入口暂时不可用';
+  }
+  // 先探活，避免把用户送到已失效的地址；2 秒内未响应则仍允许手动重试。
+  var ctrl = new AbortController();
+  var timer = setTimeout(function () { ctrl.abort(); }, 4000);
+  fetch(TARGET.replace(/\/login$/, '/healthz'), { signal: ctrl.signal, cache: 'no-store' })
+    .then(function (r) {
+      clearTimeout(timer);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      status.textContent = '演示入口正常，正在登录…';
+      setTimeout(function () { location.replace(TARGET); }, 450);
+    })
+    .catch(function (e) {
+      clearTimeout(timer);
+      showError('当前演示入口暂时没有响应（' + (e && e.name === 'AbortError' ? '超时' : (e.message || '网络错误')) + '）。请稍后刷新重试；如果持续打不开，请联系演示人获取最新入口。');
+    });
+})();
+</script>
+</body>
+</html>
